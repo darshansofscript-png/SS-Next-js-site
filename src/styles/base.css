@@ -1,0 +1,65 @@
+/* Base layer: element defaults, :root settings and reduced-motion rules.
+   Design tokens live in tokens.css; this file only uses them. */
+
+*, *::before, *::after { box-sizing: border-box; min-width: 0; }
+html { scroll-behavior: smooth; scroll-padding-top: calc(var(--header-h) + 16px); -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--background-primary); color: var(--text-secondary); font-family: var(--font-family);
+  font-size: 17px; line-height: 1.6; overflow-x: clip; -webkit-font-smoothing: antialiased; }
+img, svg { display: block; max-width: 100%; }
+a { color: inherit; }
+p { margin: 0; }
+h1, h2, h3, h4 { margin: 0; color: var(--text-primary); }
+ul, ol { margin: 0; padding: 0; }
+button, input, select, textarea { font: inherit; color: inherit; }
+:focus-visible { outline: none; box-shadow: var(--focus-ring); border-radius: 6px; }
+code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .85em; background: var(--background-tertiary); padding: 2px 6px; border-radius: 4px; overflow-wrap: anywhere; }
+[id] { scroll-margin-top: calc(var(--header-h, 72px) + 16px); }
+::view-transition-old(root) { animation: .35s cubic-bezier(.7, 0, .3, 1) both v3fadeout; }
+::view-transition-new(root) { animation: .5s var(--ease-out) both v3rise; }
+
+@media (max-width: 800px) {
+  body { font-size: 16px; }
+}
+@media (max-width: 680px) {
+  :root { --text-button: 1rem; --header-h: 64px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; transition-delay: 0s !important; scroll-behavior: auto !important; }
+  [data-px] { translate: none !important; }
+}
+
+:root {
+  /* Plus Jakarta Sans is self-hosted by next/font; keep the original fallbacks */
+  --font-family-base: var(--font-jakarta), 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif;
+  /* signal mark, used as a mask so its colour comes from tokens */
+  --pat-signal: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='26' viewBox='0 0 44 26'%3E%3Cg fill='%23000'%3E%3Crect x='0' y='9' width='4' height='8' rx='2'/%3E%3Crect x='6' y='6' width='4' height='14' rx='2'/%3E%3Crect x='12' y='2' width='4' height='22' rx='2'/%3E%3Crect x='18' y='0' width='4' height='26' rx='2'/%3E%3Crect x='24' y='4' width='4' height='18' rx='2'/%3E%3Crect x='30' y='7' width='4' height='12' rx='2'/%3E%3Crect x='36' y='10' width='4' height='6' rx='2'/%3E%3C/g%3E%3C/svg%3E");
+  /* every page hero shares the same padding; every content section shares one vertical rhythm */
+  --hero-pt: clamp(40px, 5vw, 72px);
+  --hero-pb: clamp(48px, 6vw, 88px);
+  --hero-media-gap: clamp(48px, 6vw, 80px);
+  --rhythm-y: clamp(72px, 9vw, 128px);
+  --head-gap: 1rem;
+}
+
+/* themed values for this layer */
+:root, [data-theme="light"] {
+  --aura-1: #6e3daf;
+  --aura-2: #ffc2d1;
+}
+[data-theme="dark"] {
+  --aura-1: var(--color-brand-primary-500);
+  --aura-2: var(--color-brand-indigo-500);
+  --backdrop-a: color-mix(in srgb, var(--color-brand-primary-600) 80%, transparent);
+  --backdrop-b: color-mix(in srgb, var(--color-brand-indigo-700) 80%, transparent);
+  --backdrop-c: color-mix(in srgb, var(--color-brand-mulberry-800) 60%, transparent);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --aura-1: var(--color-brand-primary-500);
+    --aura-2: var(--color-brand-indigo-500);
+    --backdrop-a: color-mix(in srgb, var(--color-brand-primary-600) 100%, transparent);
+    --backdrop-b: color-mix(in srgb, var(--color-brand-indigo-700) 80%, transparent);
+    --backdrop-c: color-mix(in srgb, var(--color-brand-mulberry-800) 80%, transparent);
+  }
+}

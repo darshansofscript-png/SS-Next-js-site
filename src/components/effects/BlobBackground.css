@@ -1,0 +1,92 @@
+/* ==========================================================================
+   BlobBackground
+   --------------------------------------------------------------------------
+   Fills its nearest positioned parent, behind that parent's content; transparent.
+   Set by the component: --blob-color / --blob-mid / --blob-deep (fallback ring
+   colours), --blob-size (diameter, % of the area's shorter side), --blob-cx / --blob-cy /
+   --blob-m (blob area centre and shorter side, set on resize).
+   Override from outside if needed:
+     --blob-z     stacking (default -1)
+     --blob-fade  canvas fade-in duration
+   ========================================================================== */
+
+.blob-bg {
+  --blob-fade: 900ms;
+
+  position: absolute;
+  inset: 0;
+  z-index: var(--blob-z, -1);
+  overflow: hidden;
+  isolation: isolate;
+  container-type: size;
+  pointer-events: none;
+}
+
+/* ---- canvas -------------------------------------------------------------- */
+.blob-bg__canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity var(--blob-fade) ease;
+}
+.blob-bg[data-state="ready"] .blob-bg__canvas {
+  opacity: 1;
+}
+
+/* ---- CSS fallback ring (before WebGL is ready, or without WebGL) ---------- */
+.blob-bg__fallback {
+  --d: calc(var(--blob-size, 54) * var(--blob-m, 100cqmin) / 100);
+
+  position: absolute;
+  left: var(--blob-cx, 50%);
+  top: var(--blob-cy, 50%);
+  width: var(--d);
+  height: var(--d);
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: conic-gradient(
+    from 20deg,
+    var(--blob-color),
+    var(--blob-mid),
+    var(--blob-deep),
+    var(--blob-mid),
+    var(--blob-color)
+  );
+  -webkit-mask: radial-gradient(closest-side, transparent 62%, #000 94%, transparent 100%);
+  mask: radial-gradient(closest-side, transparent 62%, #000 94%, transparent 100%);
+  filter: blur(calc(var(--d) * 0.012));
+  opacity: 0.75;
+  transition: opacity var(--blob-fade) ease;
+  animation: blob-bg-spin 18s linear infinite;
+}
+.blob-bg[data-state="ready"] .blob-bg__fallback {
+  opacity: 0;
+  animation: none;
+}
+
+@keyframes blob-bg-spin {
+  to {
+    rotate: 360deg;
+  }
+}
+
+/* ---- accessibility -------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  .blob-bg__canvas,
+  .blob-bg__fallback {
+    transition: none;
+  }
+  .blob-bg__fallback {
+    animation: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .blob-bg__canvas,
+  .blob-bg__fallback {
+    display: none;
+  }
+}

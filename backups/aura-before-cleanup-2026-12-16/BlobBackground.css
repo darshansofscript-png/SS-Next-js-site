@@ -1,0 +1,162 @@
+/* ==========================================================================
+   BlobBackground
+   --------------------------------------------------------------------------
+   Theme colours come from the component as CSS variables:
+     --blob-bg-dark / --blob-bg-light   page colour per theme
+     --blob-color / --blob-mid / --blob-deep   current palette (fallback ring)
+   Override from outside if needed:
+     --blob-z            stacking for fixed / absolute layers (default -1)
+     --blob-fade         canvas fade-in duration
+   ========================================================================== */
+
+.blob-bg {
+  --blob-bg: var(--blob-bg-dark, #0a0a0b);
+  --blob-fade: 900ms;
+
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  container-type: size;
+  background-color: var(--blob-bg);
+  color-scheme: dark;
+  transition: background-color 600ms ease;
+}
+
+/* ---- theme: explicit ---------------------------------------------------- */
+.blob-bg[data-mode="dark"] {
+  --blob-bg: var(--blob-bg-dark, #0a0a0b);
+  color-scheme: dark;
+}
+.blob-bg[data-mode="light"] {
+  --blob-bg: var(--blob-bg-light, #ffffff);
+  color-scheme: light;
+}
+
+/* ---- theme: auto (works before hydration, so no flash) ------------------- */
+@media (prefers-color-scheme: light) {
+  .blob-bg[data-mode="auto"] {
+    --blob-bg: var(--blob-bg-light, #ffffff);
+    color-scheme: light;
+  }
+}
+:root.dark .blob-bg[data-mode="auto"],
+:root[data-theme="dark"] .blob-bg[data-mode="auto"] {
+  --blob-bg: var(--blob-bg-dark, #0a0a0b);
+  color-scheme: dark;
+}
+:root.light .blob-bg[data-mode="auto"],
+:root[data-theme="light"] .blob-bg[data-mode="auto"] {
+  --blob-bg: var(--blob-bg-light, #ffffff);
+  color-scheme: light;
+}
+
+.blob-bg--transparent {
+  background-color: transparent;
+}
+
+/* ---- layout modes -------------------------------------------------------- */
+.blob-bg--fixed,
+.blob-bg--absolute {
+  inset: 0;
+  z-index: var(--blob-z, -1);
+  pointer-events: none;
+}
+.blob-bg--fixed {
+  position: fixed;
+  /* cover mobile browser chrome without resizing on scroll */
+  height: 100vh;
+  height: 100lvh;
+  bottom: auto;
+}
+.blob-bg--absolute {
+  position: absolute;
+}
+.blob-bg--relative {
+  width: 100%;
+  min-height: 100svh;
+  container-type: normal;
+}
+
+/* ---- canvas -------------------------------------------------------------- */
+.blob-bg__canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity var(--blob-fade) ease;
+}
+.blob-bg[data-state="ready"] .blob-bg__canvas {
+  opacity: 1;
+}
+
+/* ---- CSS fallback ring (before WebGL is ready, or without WebGL) ---------- */
+.blob-bg__fallback {
+  --d: calc(var(--blob-size, 54) * 1vmin);
+
+  position: absolute;
+  left: calc(50% + var(--blob-x, 0%));
+  top: calc(50% + var(--blob-y, 0%));
+  width: var(--d);
+  height: var(--d);
+  translate: -50% -50%;
+  border-radius: 50%;
+  pointer-events: none;
+  background: conic-gradient(
+    from 20deg,
+    var(--blob-color),
+    var(--blob-mid),
+    var(--blob-deep),
+    var(--blob-mid),
+    var(--blob-color)
+  );
+  -webkit-mask: radial-gradient(closest-side, transparent 62%, #000 94%, transparent 100%);
+  mask: radial-gradient(closest-side, transparent 62%, #000 94%, transparent 100%);
+  filter: blur(calc(var(--d) * 0.012));
+  opacity: 0.75;
+  transition: opacity var(--blob-fade) ease;
+  animation: blob-bg-spin 18s linear infinite;
+}
+@supports (width: 1cqmin) {
+  .blob-bg--fixed .blob-bg__fallback,
+  .blob-bg--absolute .blob-bg__fallback {
+    --d: calc(var(--blob-size, 54) * 1cqmin);
+  }
+}
+.blob-bg[data-state="ready"] .blob-bg__fallback {
+  opacity: 0;
+  animation: none;
+}
+
+@keyframes blob-bg-spin {
+  to {
+    rotate: 360deg;
+  }
+}
+
+/* ---- content (position="relative") --------------------------------------- */
+.blob-bg__content {
+  position: relative;
+  z-index: 1;
+}
+
+/* ---- accessibility -------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  .blob-bg,
+  .blob-bg__canvas,
+  .blob-bg__fallback {
+    transition: none;
+  }
+  .blob-bg__fallback {
+    animation: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .blob-bg__canvas,
+  .blob-bg__fallback {
+    display: none;
+  }
+}
